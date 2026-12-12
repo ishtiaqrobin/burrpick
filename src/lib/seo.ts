@@ -10,6 +10,7 @@ export interface SeoPostInput {
   excerpt?: string | null;
   seoTitle?: string | null;
   seoDescription?: string | null;
+  focusKeyword?: string | null;
   canonicalUrl?: string | null;
   featuredImageUrl?: string | null;
   featuredImageAlt?: string | null;
@@ -66,6 +67,7 @@ export function buildPostMetadata(
   return {
     title,
     description,
+    ...(post.focusKeyword?.trim() ? { keywords: [post.focusKeyword.trim()] } : {}),
     alternates: {
       canonical,
     },
@@ -91,6 +93,13 @@ export function buildPostMetadata(
     robots: {
       index: true,
       follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
     },
   };
 }

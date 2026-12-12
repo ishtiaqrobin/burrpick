@@ -19,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     siteUrl = env.NEXT_PUBLIC_SITE_URL || siteUrl;
     const db = createDb(env.DB);
     [publishedPosts, allCategories] = await Promise.all([
-      listPublicPosts(db, { limit: 100 }),
+      listPublicPosts(db, { limit: 5000 }),
       listCategories(db),
     ]);
   } catch {

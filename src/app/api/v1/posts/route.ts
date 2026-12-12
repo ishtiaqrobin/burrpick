@@ -1,37 +1,52 @@
+import { desc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { apiError, requireV1BearerAuth } from "@/lib/api-auth";
 import { createProcessedPost } from "@/db/queries/posts";
+import { categories, postCategories, posts } from "@/db/schema";
 import { SITE_DEFAULTS } from "@/lib/constants";
 import { pingIndexNow } from "@/lib/indexnow";
-import { buildPostPath, buildPostUrl } from "@/lib/routes";
+import { buildCategoryPath, buildPostPath, buildPostUrl } from "@/lib/routes";
+import { normalizeIncomingV1PostPayload } from "@/lib/v1-post-normalize";
 import { createPostInputSchema } from "@/lib/validators";
 
-function normalizeIncomingV1PostPayload(raw: Record<string, unknown>): Record<string, unknown> {
-  const normalized = { ...raw };
+export async function GET(request: Request) {
+  const auth = await requireV1BearerAuth(request);
+  if (!auth.ok) return auth.response;
 
-  // Accept either `contentHtml` or `content` from writer scripts
-  if (!normalized.contentHtml && typeof normalized.content === "string") {
-    normalized.contentHtml = normalized.content;
-  }
+  const { searchParams } = new URL(request.url);
+  const limitParam = Number(searchParams.get("limit") || "50");
+  const limit = Number.isFinite(limitParam) ? Math.min(Math.max(limitParam, 1), 200) : 50;
+  const statusFilter = searchParams.get("status")?.trim();
 
-  // Accept JSON string or array for products / faqs
-  if (!normalized.products && typeof normalized.productsJson === "string") {
-    try {
-      normalized.products = JSON.parse(normalized.productsJson);
-    } catch {
-      normalized.products = [];
-    }
-  }
-  if (!normalized.faqs && typeof normalized.faqJson === "string") {
-    try {
-      normalized.faqs = JSON.parse(normalized.faqJson);
-    } catch {
-      normalized.faqs = [];
-    }
-  }
+  const rows = statusFilter
+    ? await auth.db
+        .select()
+        .from(posts)
+        .where(eq(posts.status, statusFilter as "draft" | "scheduled" | "published" | "archived"))
+        .orderBy(desc(posts.updatedAt), desc(posts.id))
+        .limit(limit)
+    : await auth.db
+        .select()
+        .from(posts)
+        .orderBy(desc(posts.updatedAt), desc(posts.id))
+        .limit(limit);
 
-  return normalized;
+  const siteUrl = auth.env.NEXT_PUBLIC_SITE_URL || SITE_DEFAULTS.defaultUrl;
+
+  return NextResponse.json({
+    posts: rows.map((p) => ({
+      id: p.id,
+      title: p.title,
+      slug: p.slug,
+      postType: p.postType,
+      routePrefix: p.routePrefix,
+      status: p.status,
+      url: buildPostUrl({ routePrefix: p.routePrefix, slug: p.slug }, siteUrl),
+      publishedAt: p.publishedAt,
+      updatedAt: p.updatedAt,
+    })),
+  });
 }
 
 export async function POST(request: Request) {
@@ -76,6 +91,19 @@ export async function POST(request: Request) {
     revalidatePath("/");
     revalidatePath(postPath);
     revalidatePath("/sitemap.xml");
+    revalidatePath("/rss.xml");
+
+    // Revalidate linked category hubs as well
+    const linkedCats = await auth.db
+      .select({ slug: categories.slug })
+      .from(postCategories)
+      .innerJoin(categories, eq(categories.id, postCategories.categoryId))
+      .where(eq(postCategories.postId, post.id));
+
+    for (const cat of linkedCats) {
+      revalidatePath(buildCategoryPath(cat.slug));
+    }
+
     if (auth.env.INDEXNOW_KEY) {
       await pingIndexNow([fullUrl], {
         siteUrl,
@@ -95,4 +123,3 @@ export async function POST(request: Request) {
     { status: 201 }
   );
 }
-

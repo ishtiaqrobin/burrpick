@@ -50,7 +50,7 @@ export async function listPublicPosts(
   } = {}
 ): Promise<PostRecord[]> {
   const nowSec = options.nowSec ?? Math.floor(Date.now() / 1000);
-  const limit = Math.min(options.limit ?? 20, 100);
+  const limit = Math.min(options.limit ?? 20, 5000);
   const offset = options.offset ?? 0;
 
   const condition = options.routePrefix

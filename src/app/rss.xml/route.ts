@@ -5,6 +5,8 @@ import { getOrCreateSiteSettings } from "@/db/queries/settings";
 import { SITE_DEFAULTS } from "@/lib/constants";
 import { buildPostUrl } from "@/lib/routes";
 
+export const dynamic = "force-dynamic";
+
 function escapeXml(str: string): string {
   return str
     .replace(/&/g, "&amp;")

@@ -3,7 +3,11 @@ import { Award, CheckCircle2, ChevronRight, Clock, Star, XCircle } from "lucide-
 import { Badge } from "@/components/ui/badge";
 import type { CategoryRecord, PostRecord, SiteSettingsRecord } from "@/db/schema";
 import { applyAffiliateModeToHtml, buildAmazonUrl } from "@/lib/amazon-link";
-import type { FaqItem, TocItem } from "@/lib/post-processor";
+import {
+  extractHowToStepsFromHtml,
+  type FaqItem,
+  type TocItem,
+} from "@/lib/post-processor";
 import { buildPostUrl } from "@/lib/routes";
 import {
   buildPostJsonLdGraph,
@@ -51,6 +55,10 @@ export function ArticleLayout({
   } as const;
 
   const runtimeHtml = applyAffiliateModeToHtml(post.contentHtml, affiliateSettings);
+  const bodyHasComparisonTable = /<table\b/i.test(runtimeHtml);
+  const bodyHasProsCons = /\babw-pros-cons\b/i.test(runtimeHtml);
+  const howToSteps =
+    post.postType === "howto" ? extractHowToStepsFromHtml(runtimeHtml) : undefined;
 
   const resolvedProducts = products.map((prod) => ({
     ...prod,
@@ -93,6 +101,7 @@ export function ArticleLayout({
         affiliateUrl: p.resolvedUrl,
       })),
       faqs,
+      howToSteps,
     },
     {
       siteName: settings.siteName || SITE_DEFAULTS.siteName,
@@ -257,8 +266,8 @@ export function ArticleLayout({
           <div className="min-w-0">
             <InlineArticleBody html={runtimeHtml} postId={post.id} />
 
-            {/* 8. Structured Comparison Table (when multiple products exist) */}
-            {resolvedProducts.length > 1 && (
+            {/* 8. Structured Comparison Table (when multiple products exist and body does not already include a table) */}
+            {resolvedProducts.length > 1 && !bodyHasComparisonTable && (
               <section aria-label="Product comparison table" className="my-10 max-w-[72ch]">
                 <h2 className="mb-4 font-serif text-2xl font-bold text-foreground">
                   At-a-Glance Comparison
@@ -299,8 +308,10 @@ export function ArticleLayout({
               </section>
             )}
 
-            {/* 9. Structured Pros & Cons (for top pick / single review) */}
-            {topPick && ((topPick.pros?.length ?? 0) > 0 || (topPick.cons?.length ?? 0) > 0) && (
+            {/* 9. Structured Pros & Cons (for top pick / single review when body does not already include one) */}
+            {topPick &&
+              !bodyHasProsCons &&
+              ((topPick.pros?.length ?? 0) > 0 || (topPick.cons?.length ?? 0) > 0) && (
               <section aria-label="Pros and cons" className="my-10 max-w-[72ch]">
                 <h2 className="mb-4 font-serif text-2xl font-bold text-foreground">
                   {topPick.name}: Pros & Cons
