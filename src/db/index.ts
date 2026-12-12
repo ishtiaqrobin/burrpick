@@ -63,4 +63,3 @@ export async function getDb(): Promise<AppDatabase> {
   }
   return createDb(env.DB);
 }
-

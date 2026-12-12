@@ -48,7 +48,9 @@ async function collectSitemapUrls(base: string): Promise<string[]> {
   try {
     const res = await fetchWithTimeout(sitemapUrl);
     if (!res.ok) {
-      console.warn(`⚠️  Could not fetch ${sitemapUrl} (HTTP ${res.status}). Skipping sitemap crawl.`);
+      console.warn(
+        `⚠️  Could not fetch ${sitemapUrl} (HTTP ${res.status}). Skipping sitemap crawl.`
+      );
       return [];
     }
     const xml = await res.text();
@@ -136,11 +138,13 @@ async function main(): Promise<void> {
   const results = await runPool(allUrls, checkUrl);
 
   const broken = results.filter(
-    (r) => r.status === "error" || (typeof r.status === "number" && (r.status < 200 || r.status >= 400))
+    (r) =>
+      r.status === "error" || (typeof r.status === "number" && (r.status < 200 || r.status >= 400))
   );
 
   const pageBroken = pageResults.filter(
-    (r) => r.status === "error" || (typeof r.status === "number" && (r.status < 200 || r.status >= 400))
+    (r) =>
+      r.status === "error" || (typeof r.status === "number" && (r.status < 200 || r.status >= 400))
   );
 
   if (broken.length === 0 && pageBroken.length === 0) {
