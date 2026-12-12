@@ -32,6 +32,30 @@ export async function getCloudflareEnv(): Promise<AppCloudflareBindings> {
   return ctx.env as unknown as AppCloudflareBindings;
 }
 
+/**
+ * True when running inside the Cloudflare Workers runtime (or `wrangler dev`).
+ *
+ * During `next build`'s static prerender pass OpenNext still injects a D1
+ * *stub* binding, so checking `env.DB` alone is not enough — the stub throws
+ * `no such table` on every query. Detect the build phase explicitly instead.
+ */
+export function isBuildPhase(): boolean {
+  return (
+    process.env.NEXT_PHASE === "phase-production-build" ||
+    process.env.npm_lifecycle_event === "build"
+  );
+}
+
+export async function hasCloudflareDb(): Promise<boolean> {
+  if (isBuildPhase()) return false;
+  try {
+    const env = await getCloudflareEnv();
+    return Boolean(env?.DB);
+  } catch {
+    return false;
+  }
+}
+
 export async function getDb(): Promise<AppDatabase> {
   const env = await getCloudflareEnv();
   if (!env.DB) {
