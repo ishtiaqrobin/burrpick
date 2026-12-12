@@ -1,0 +1,46 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "burrpick",
+	"main": "./custom-worker.ts",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"vars": {
+		"NEXT_PUBLIC_SITE_URL": "https://burrpick.com",
+		"NEXT_PUBLIC_MEDIA_URL": "https://media.burrpick.com",
+		"CREATORS_API_ENABLED": "false",
+		"NEXT_INC_CACHE_R2_PREFIX": "incremental-cache-v6"
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "burrpick-db",
+			"database_id": "f5e8bddc-4abc-4aee-9323-0de4420dbbe8",
+			"migrations_dir": "migrations"
+		}
+	],
+	"r2_buckets": [
+		{
+			"binding": "MEDIA_BUCKET",
+			"bucket_name": "burrpick-media"
+		},
+		{
+			"binding": "NEXT_INC_CACHE_R2_BUCKET",
+			"bucket_name": "burrpick-isr-cache"
+		}
+	],
+	"triggers": {
+		"crons": [
+			"*/15 * * * *",
+			"0 3 * * *"
+		]
+	},
+	"observability": {
+		"enabled": true
+	}
+}
