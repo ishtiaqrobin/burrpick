@@ -16,7 +16,7 @@ import type { AppDatabase } from "@/db";
  * shows the setup state, never invented figures.
  */
 
-export const DEFAULT_GA4_PROPERTY_ID = "569429790";
+export const DEFAULT_GA4_PROPERTY_ID = "569401905";
 export const DEFAULT_GSC_SITE_URL = "sc-domain:burrpick.com";
 const CACHE_KEY = "google_stats_28d";
 const CACHE_TTL_SEC = 6 * 60 * 60;
