@@ -16,7 +16,6 @@ import { categories, postCategories } from "@/db/schema";
 import { SITE_DEFAULTS, type RoutePrefix } from "./constants";
 import { buildPostMetadata } from "./seo";
 import { logNotFound } from "./not-found-log";
-import { headers } from "next/headers";
 
 export async function buildIntentPostMetadata(
   routePrefix: RoutePrefix,
@@ -56,7 +55,11 @@ export async function renderIntentPostPage(routePrefix: RoutePrefix, slug: strin
       }
       redirect(redir.toPath);
     }
-    await logNotFound(db, requestedPath, (await headers()).get("user-agent"));
+    // No headers() here: post pages are ISR/static, and reading request
+    // headers during generation throws DYNAMIC_SERVER_USAGE, turning a
+    // draft/missing post's 404 into a 500 (observed 2026-12-16). The
+    // catch-all route (force-dynamic) still logs with user-agent.
+    await logNotFound(db, requestedPath, null);
     notFound();
   }
 
