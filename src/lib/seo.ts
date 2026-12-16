@@ -39,6 +39,18 @@ export function buildCanonicalUrl(path: string, siteUrl: string = SITE_DEFAULTS.
   return `${base}${cleanPath === "/" ? "" : cleanPath.replace(/\/+$/, "")}`;
 }
 
+export function withBrandSuffix(title: string, siteName: string, maxLength?: number): string {
+  const suffix = `| ${siteName}`;
+  let base = title.replace(/\s+/g, " ").trim();
+  // Strip any existing trailing brand suffix(es) so it is appended exactly once,
+  // even when a stored SEO title already ends with "| BurrPick".
+  const trailing = new RegExp(`\\s*\\|\\s*${siteName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`, "i");
+  while (trailing.test(base)) base = base.replace(trailing, "").trim();
+  if (!base) return siteName;
+  if (maxLength) base = truncateText(base, maxLength - suffix.length - 1);
+  return `${base} ${suffix}`;
+}
+
 export function buildPostMetadata(
   post: SeoPostInput,
   site: SeoSiteInput = { siteName: SITE_DEFAULTS.siteName, siteUrl: SITE_DEFAULTS.defaultUrl }
@@ -47,8 +59,8 @@ export function buildPostMetadata(
     post.canonicalUrl?.trim() ||
     buildPostUrl({ routePrefix: post.routePrefix, slug: post.slug }, site.siteUrl);
 
-  const rawTitle = post.seoTitle?.trim() || `${post.title} | ${site.siteName}`;
-  const title = truncateText(rawTitle, 65);
+  const rawTitle = post.seoTitle?.trim() || post.title;
+  const title = withBrandSuffix(rawTitle, site.siteName, 65);
   const description = truncateText(
     post.seoDescription?.trim() || post.excerpt?.trim() || post.title,
     155
@@ -67,7 +79,9 @@ export function buildPostMetadata(
     : undefined;
 
   return {
-    title,
+    // Absolute: the brand suffix is already applied above; the root layout
+    // title template must not append "| BurrPick" a second time.
+    title: { absolute: title },
     description,
     alternates: {
       canonical,

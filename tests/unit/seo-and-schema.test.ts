@@ -1,6 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { buildPostMetadata } from "@/lib/seo";
+import { buildPostMetadata, withBrandSuffix } from "@/lib/seo";
 import { buildPostJsonLdGraph } from "@/lib/schema-jsonld";
+
+describe("brand suffix in titles", () => {
+  it("does not duplicate the suffix when the SEO title already has it", () => {
+    const meta = buildPostMetadata(
+      {
+        title: "Best Burr Coffee Grinders for Beginners (2026)",
+        slug: "test-best-burr-coffee-grinders-for-beginners-2026",
+        routePrefix: "best",
+        seoTitle: "Best Burr Coffee Grinders for Beginners (2026) | BurrPick",
+        updatedAt: 1_765_000_000,
+      },
+      { siteName: "BurrPick", siteUrl: "https://burrpick.com" }
+    );
+    expect(meta.title).toEqual({
+      absolute: "Best Burr Coffee Grinders for Beginners (2026) | BurrPick",
+    });
+  });
+
+  it("appends the suffix when the SEO title lacks it", () => {
+    expect(withBrandSuffix("How to Dial In Espresso", "BurrPick")).toBe(
+      "How to Dial In Espresso | BurrPick"
+    );
+    expect(withBrandSuffix("How to Dial In Espresso  |  burrpick ", "BurrPick")).toBe(
+      "How to Dial In Espresso | BurrPick"
+    );
+  });
+});
 
 describe("SEO metadata & JSON-LD @graph", () => {
   it("always includes routePrefix in canonical URL", () => {
