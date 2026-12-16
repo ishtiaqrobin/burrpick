@@ -17,7 +17,7 @@ const cloudflareConfig = defineCloudflareConfig({
   // snapshot forever (x-nextjs-cache: STALE). The memory queue performs
   // revalidation via a self-request; it needs the WORKER_SELF_REFERENCE
   // service binding in wrangler.jsonc. Time-based revalidate windows
-  // (homepage 60s, articles 3600s) bound staleness; on-demand
+  // (homepage/articles 60s) bound staleness; on-demand
   // revalidatePath stays best-effort until a tag cache is added.
   queue: memoryQueue,
 });

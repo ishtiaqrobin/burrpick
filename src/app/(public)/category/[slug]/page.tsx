@@ -10,11 +10,13 @@ import { SITE_DEFAULTS } from "@/lib/constants";
 import { buildCategoryUrl } from "@/lib/routes";
 import { withBrandSuffix } from "@/lib/seo";
 
-export const revalidate = 3600;
+export const revalidate = 60;
 
 // ISR: no slugs are known at build time (content lives in D1); pages are
-// generated on first request, cached in R2, and revalidated hourly or
-// on-demand when an admin publishes/edits.
+// generated on first request and cached in R2. The 60s window bounds
+// staleness: on-demand revalidatePath cannot purge R2 entries without a
+// tag cache, so a post moved to Draft would otherwise keep serving its
+// cached HTML for the full window (observed 2026-12-16 with 3600s).
 export function generateStaticParams(): Array<{ slug: string }> {
   return [];
 }
