@@ -34,10 +34,10 @@ export function SiteFooter({
 
           <div>
             <h3 className="font-sans text-xs font-bold uppercase tracking-wider text-foreground">
-              Gear Categories
+              Browse Categories
             </h3>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-              {categories.slice(0, 6).map((cat) => (
+              {categories.slice(0, 8).map((cat) => (
                 <li key={cat.id}>
                   <Link href={`/category/${cat.slug}`} className="hover:text-primary">
                     {cat.name}
@@ -58,8 +58,13 @@ export function SiteFooter({
                 </Link>
               </li>
               <li>
-                <Link href="/how-we-test" className="hover:text-primary">
-                  How We Test
+                <Link href="/how-we-research" className="hover:text-primary">
+                  How We Research
+                </Link>
+              </li>
+              <li>
+                <Link href="/editorial-policy" className="hover:text-primary">
+                  Editorial Policy
                 </Link>
               </li>
               <li>

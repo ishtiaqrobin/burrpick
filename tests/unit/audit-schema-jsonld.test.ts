@@ -89,7 +89,7 @@ describe("AUDIT: JSON-LD schema correctness", () => {
       {
         ...basePost,
         rating: 4.5,
-        products: [{ asin: "B07JVD78TT", name: "Breville Bambino", rating: 4.8 }],
+        products: [{ asin: "B0BURR0001", name: "Example Coffee Grinder", rating: 4.8 }],
       },
       site
     );
@@ -110,7 +110,7 @@ describe("AUDIT: JSON-LD schema correctness", () => {
         postType: "roundup",
         routePrefix: "best",
         products: [
-          { asin: "B07JVD78TT", name: "A" },
+          { asin: "B0BURR0001", name: "A" },
           { asin: "B08XYZ1234", name: "B" },
         ],
       },
@@ -162,7 +162,7 @@ describe("AUDIT: JSON-LD schema correctness", () => {
 
   it("AUDIT-J15: Graph is JSON-serializable", () => {
     const g = buildPostJsonLdGraph(
-      { ...basePost, products: [{ asin: "B07JVD78TT", name: "X", rating: 4.5 }] },
+      { ...basePost, products: [{ asin: "B0BURR0001", name: "X", rating: 4.5 }] },
       site
     );
     expect(() => JSON.stringify(g)).not.toThrow();

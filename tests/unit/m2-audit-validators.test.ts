@@ -45,7 +45,7 @@ describe("M2-AUDIT: validator edge cases", () => {
 
   it("accepts valid post", () => {
     const r = createPostInputSchema.safeParse({
-      title: "Best Espresso Machines Under 500",
+      title: "Best Coffee Grinders for Espresso",
       postType: "roundup",
       contentHtml: "<p>Real content here for testing.</p>",
     });
@@ -73,14 +73,14 @@ describe("M2-AUDIT: validator edge cases", () => {
   });
 
   it("trackClick rejects negative postId", () => {
-    const r = trackClickInputSchema.safeParse({ postId: -1, asin: "B07JVD78TT" });
+    const r = trackClickInputSchema.safeParse({ postId: -1, asin: "B0BURR0001" });
     expect(r.success).toBe(false);
   });
 
   it("trackClick accepts valid payload", () => {
     const r = trackClickInputSchema.safeParse({
       postId: 1,
-      asin: "B07JVD78TT",
+      asin: "B0BURR0001",
       placement: "verdict",
     });
     expect(r.success).toBe(true);

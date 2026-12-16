@@ -3,28 +3,28 @@ import { normalizePostSlug, resolveUniqueSlug, slugify } from "@/lib/slug";
 
 describe("slug normalization & reserved path protection", () => {
   it("strips diacritics and punctuation cleanly", () => {
-    expect(slugify("De'Longhi Dedica Café Espresso (2026)!")).toBe(
-      "delonghi-dedica-cafe-espresso-2026"
+    expect(slugify("Burr Café Édition (2026)!")).toBe(
+      "burr-cafe-edition-2026"
     );
   });
 
   it("prevents redundant double route prefixes like /best/best-* and /how-to/how-to-*", () => {
-    expect(normalizePostSlug("Best Espresso Machines Under $500", "roundup")).toBe(
-      "espresso-machines-under-500"
+    expect(normalizePostSlug("Best Coffee Grinders for Espresso", "roundup")).toBe(
+      "coffee-grinders-for-espresso"
     );
-    expect(normalizePostSlug("How to Dial In an Espresso Grinder", "howto")).toBe(
-      "dial-in-an-espresso-grinder"
+    expect(normalizePostSlug("How to Dial In Espresso Grind Size", "howto")).toBe(
+      "dial-in-espresso-grind-size"
     );
-    expect(normalizePostSlug("Breville Barista Express Review", "review")).toBe(
-      "breville-barista-express"
+    expect(normalizePostSlug("Example Grinder X1 Review", "review")).toBe(
+      "example-grinder-x1"
     );
   });
 
   it("protects reserved slugs and appends numeric suffixes on collisions", () => {
     expect(normalizePostSlug("admin", "info")).toBe("admin-post");
     expect(
-      resolveUniqueSlug("espresso-machines", ["espresso-machines", "espresso-machines-2"])
-    ).toBe("espresso-machines-3");
+      resolveUniqueSlug("coffee-grinders", ["coffee-grinders", "coffee-grinders-2"])
+    ).toBe("coffee-grinders-3");
   });
 });
 

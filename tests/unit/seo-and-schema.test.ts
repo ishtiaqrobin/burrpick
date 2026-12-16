@@ -6,25 +6,25 @@ describe("SEO metadata & JSON-LD @graph", () => {
   it("always includes routePrefix in canonical URL", () => {
     const meta = buildPostMetadata(
       {
-        title: "Best Espresso Machines Under $500",
-        slug: "espresso-machines-under-500",
+        title: "Best Coffee Grinders for Espresso",
+        slug: "coffee-grinders-for-espresso",
         routePrefix: "best",
-        excerpt: "Hands-on test of 12 budget home espresso machines.",
+        excerpt: "Spec-verified comparison of 12 coffee grinders for espresso.",
         updatedAt: 1_765_000_000,
       },
       { siteName: "BurrPick", siteUrl: "https://burrpick.com" }
     );
 
     expect(meta.alternates?.canonical).toBe(
-      "https://burrpick.com/best/espresso-machines-under-500"
+      "https://burrpick.com/best/coffee-grinders-for-espresso"
     );
   });
 
   it("builds Product + Review + VideoObject + FAQPage @graph for review posts", () => {
     const jsonLd = buildPostJsonLdGraph(
       {
-        title: "Breville Bambino Plus Review",
-        slug: "breville-bambino-plus",
+        title: "Example Coffee Grinder X1 Review",
+        slug: "example-grinder-x1",
         postType: "review",
         routePrefix: "reviews",
         youtubeVideoId: "abc123XYZ",
@@ -32,15 +32,15 @@ describe("SEO metadata & JSON-LD @graph", () => {
         rating: 4.8,
         products: [
           {
-            asin: "B07JVD78TT",
-            name: "Breville Bambino Plus",
-            brand: "Breville",
+            asin: "B0BURR0001",
+            name: "Example Coffee Grinder X1",
+            brand: "ExampleBrand",
             rating: 4.8,
-            pros: ["3-second heat-up"],
-            cons: ["No built-in grinder"],
+            pros: ["64 mm flat burrs"],
+            cons: ["Static can scatter grounds"],
           },
         ],
-        faqs: [{ question: "Does it have a PID?", answer: "Yes, digital PID control." }],
+        faqs: [{ question: "Can it grind fine enough for espresso?", answer: "Yes, its range covers espresso to pour-over." }],
       },
       {
         siteName: "BurrPick",
@@ -49,7 +49,7 @@ describe("SEO metadata & JSON-LD @graph", () => {
       },
       [
         { name: "Home", url: "https://burrpick.com" },
-        { name: "Reviews", url: "https://burrpick.com/category/espresso-machines" },
+        { name: "Reviews", url: "https://burrpick.com/category/coffee-grinders" },
       ]
     );
 

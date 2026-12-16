@@ -19,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     siteUrl = env.NEXT_PUBLIC_SITE_URL || siteUrl;
     const db = createDb(env.DB);
     [publishedPosts, allCategories] = await Promise.all([
-      listPublicPosts(db, { limit: 5000 }),
+      listPublicPosts(db, { limit: 100 }),
       listCategories(db),
     ]);
   } catch {
@@ -30,7 +30,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPaths = [
     { path: "", priority: 1.0 },
     { path: "/about", priority: 0.5 },
-    { path: "/how-we-test", priority: 0.7 },
+    { path: "/how-we-research", priority: 0.7 },
+    { path: "/editorial-policy", priority: 0.4 },
     { path: "/affiliate-disclosure", priority: 0.3 },
     { path: "/privacy-policy", priority: 0.3 },
     { path: "/terms", priority: 0.3 },
@@ -48,7 +49,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(c.createdAt * 1000),
       priority: 0.8,
     })),
-    ...publishedPosts.map((p) => ({
+    ...publishedPosts.filter((p) => !p.noindex).map((p) => ({
       url: buildPostUrl({ routePrefix: p.routePrefix, slug: p.slug }, base),
       lastModified: new Date(p.updatedAt * 1000),
       priority: p.routePrefix === "best" ? 0.95 : 0.85,

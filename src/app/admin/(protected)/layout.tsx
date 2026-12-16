@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { AdminSidebar } from "@/components/admin/admin-sidebar";
+import { AdminShell } from "@/components/admin/admin-shell";
 import { getServerAdminUser } from "@/lib/api-auth";
 
 export default async function ProtectedAdminLayout({
@@ -12,11 +12,5 @@ export default async function ProtectedAdminLayout({
     redirect("/admin/login");
   }
 
-  return (
-    <div className="flex min-h-screen flex-col bg-background lg:flex-row">
-      <AdminSidebar userEmail={user.email} />
-      <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
-    </div>
-  );
+  return <AdminShell userEmail={user.email}>{children}</AdminShell>;
 }
-

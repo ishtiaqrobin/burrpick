@@ -5,6 +5,8 @@ import { ArticleLayout } from "@/components/public/article-layout";
 import { getCloudflareEnv, createDb } from "@/db";
 import {
   getPublicPostByPrefixAndSlug,
+  listCategoriesWithPostCounts,
+  listPopularPostsWithCategory,
   listPublicPosts,
   listPublicPostsByCategorySlug,
 } from "@/db/queries/posts";
@@ -13,6 +15,8 @@ import { getOrCreateSiteSettings } from "@/db/queries/settings";
 import { categories, postCategories } from "@/db/schema";
 import { SITE_DEFAULTS, type RoutePrefix } from "./constants";
 import { buildPostMetadata } from "./seo";
+import { logNotFound } from "./not-found-log";
+import { headers } from "next/headers";
 
 export async function buildIntentPostMetadata(
   routePrefix: RoutePrefix,
@@ -52,6 +56,7 @@ export async function renderIntentPostPage(routePrefix: RoutePrefix, slug: strin
       }
       redirect(redir.toPath);
     }
+    await logNotFound(db, requestedPath, (await headers()).get("user-agent"));
     notFound();
   }
 
@@ -73,12 +78,19 @@ export async function renderIntentPostPage(routePrefix: RoutePrefix, slug: strin
 
   relatedPosts = relatedPosts.filter((p) => p.id !== post.id).slice(0, 3);
 
+  const [popularPosts, browseCategories] = await Promise.all([
+    listPopularPostsWithCategory(db, 5, post.id),
+    listCategoriesWithPostCounts(db),
+  ]);
+
   return (
     <ArticleLayout
       post={post}
       settings={settings}
       primaryCategory={primaryCategory}
       relatedPosts={relatedPosts}
+      popularPosts={popularPosts}
+      browseCategories={browseCategories}
       siteUrl={siteUrl}
     />
   );

@@ -3,65 +3,72 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * BurrPick theme — owner's theme.css tokens (Anthropic-inspired palette):
+ * slate #141413, ivory #f0eee6 / #faf9f5, coffee brown #6f4e37 / caramel #d4a574 (BurrPick primary; SweepPick clay NOT used),
+ * oat #e3dacc, manilla #f5e3c7, cloud #b0aea5 / #87867f, stone #cccbc8.
+ * Fonts are Newsreader (serif) + Inter (sans) via next/font; Anthropic
+ * Serif/Sans are proprietary and are NOT used.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #0f172a;
-  --card: #f8fafc;
-  --card-foreground: #0f172a;
-  --popover: #ffffff;
-  --popover-foreground: #0f172a;
+  --background: #faf9f5;
+  --foreground: #141413;
+  --card: #f0eee6;
+  --card-foreground: #141413;
+  --popover: #faf9f5;
+  --popover-foreground: #141413;
   --primary: #6f4e37;
   --primary-hover: #5a3e2b;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #475569;
-  --accent: #f5efe9;
-  --accent-foreground: #3d281a;
+  --primary-foreground: #faf9f5;
+  --secondary: #e3dacc;
+  --secondary-foreground: #3d3d3a;
+  --muted: #f0eee6;
+  --muted-foreground: #6b6a63;
+  --accent: #f5e3c7;
+  --accent-foreground: #3d3d3a;
   --destructive: #b91c1c;
-  --destructive-foreground: #ffffff;
-  --border: #e2e8f0;
-  --input: #cbd5e1;
+  --destructive-foreground: #faf9f5;
+  --border: #e0ddd0;
+  --input: #cccbc8;
   --ring: #6f4e37;
-  --cta-amazon: #c2410c;
-  --cta-amazon-hover: #9a3412;
-  --cta-amazon-foreground: #ffffff;
-  --pros-bg: #dcfce7;
-  --pros-fg: #15803d;
-  --cons-bg: #fee2e2;
-  --cons-fg: #b91c1c;
-  --radius: 0.625rem;
+  --cta-amazon: #6f4e37;
+  --cta-amazon-hover: #5a3e2b;
+  --cta-amazon-foreground: #faf9f5;
+  --pros-bg: #e6efe2;
+  --pros-fg: #2f6b2f;
+  --cons-bg: #f7e3da;
+  --cons-fg: #9a3d22;
+  --radius: 0.75rem;
 }
 
 .dark {
-  --background: #0b0f19;
-  --foreground: #f1f5f9;
-  --card: #111827;
-  --card-foreground: #f1f5f9;
-  --popover: #111827;
-  --popover-foreground: #f1f5f9;
+  --background: #141413;
+  --foreground: #f0eee6;
+  --card: #1f1f1d;
+  --card-foreground: #f0eee6;
+  --popover: #1f1f1d;
+  --popover-foreground: #f0eee6;
   --primary: #d4a574;
   --primary-hover: #e2b98d;
-  --primary-foreground: #0f172a;
-  --secondary: #1e293b;
-  --secondary-foreground: #f1f5f9;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
-  --accent: #1e293b;
-  --accent-foreground: #f1f5f9;
+  --primary-foreground: #141413;
+  --secondary: #2b2b28;
+  --secondary-foreground: #f0eee6;
+  --muted: #232320;
+  --muted-foreground: #b0aea5;
+  --accent: #3d3226;
+  --accent-foreground: #f5e3c7;
   --destructive: #ef4444;
-  --destructive-foreground: #0f172a;
-  --border: #1f2937;
-  --input: #334155;
+  --destructive-foreground: #141413;
+  --border: #333330;
+  --input: #45443f;
   --ring: #d4a574;
-  --cta-amazon: #f59e0b;
-  --cta-amazon-hover: #fbbf24;
-  --cta-amazon-foreground: #0f172a;
-  --pros-bg: rgba(22, 163, 74, 0.16);
-  --pros-fg: #4ade80;
-  --cons-bg: rgba(220, 38, 38, 0.16);
-  --cons-fg: #f87171;
+  --cta-amazon: #d4a574;
+  --cta-amazon-hover: #e2b98d;
+  --cta-amazon-foreground: #141413;
+  --pros-bg: rgba(74, 140, 74, 0.18);
+  --pros-fg: #9fd09f;
+  --cons-bg: rgba(217, 119, 87, 0.18);
+  --cons-fg: #eda88f;
 }
 
 @theme inline {
@@ -95,13 +102,103 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+  --color-slate-dark: #141413;
+  --color-slate-medium: #3d3d3a;
+  --color-ivory-medium: #f0eee6;
+  --color-ivory-light: #faf9f5;
+  --color-cloud-medium: #b0aea5;
+  --color-cloud-dark: #87867f;
+  --color-stone: #cccbc8;
+  --color-oat-warm: #e3dacc;
+  --color-manilla: #f5e3c7;
+  --color-clay: #d4a574;
+  --color-clay-deep: #6f4e37;
 }
 
 @layer base {
   * {
     border-color: var(--border);
+    /* Firefox: thin scrollbar, themed thumb on transparent track */
+    scrollbar-width: thin;
+    scrollbar-color: var(--input) transparent;
   }
 
+  html,
+  body {
+    /* Safeguard: no page-level horizontal scroll. `clip` (unlike
+       `hidden`) creates no scroll container, so sticky header/sidebar
+       keep working. Root-cause containment is in the components. */
+    overflow-x: clip;
+  }
+
+  html {
+    /*
+     * Single anti-shift mechanism: always reserve the scrollbar gutter,
+     * so hiding the scrollbar (Radix Select scroll-lock) never changes
+     * content width or moves fixed chrome. See the scroll-lock
+     * neutralization below — do NOT stack other compensations on top.
+     */
+    scrollbar-gutter: stable;
+  }
+
+  /* Touch devices have overlay scrollbars — reserving a gutter there
+     only offsets/shrinks the layout and can create phantom width. */
+  @media (max-width: 1023px) {
+    html {
+      scrollbar-gutter: auto;
+    }
+  }
+
+  /* WebKit/Blink: thin elegant scrollbar matching the theme */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--input);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, var(--primary) 55%, var(--input));
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+/*
+ * Radix Select scroll-locks the body via react-remove-scroll, which
+ * injects `body[data-scroll-locked] { margin-right: <gap>px !important }`
+ * to compensate for the hidden scrollbar. That compensation assumes the
+ * content widens when the scrollbar disappears — but with
+ * `scrollbar-gutter: stable` on <html> the gutter stays reserved, the
+ * width never changes, and the library's margin instead SHRINKS the main
+ * content (observed: content shifted left / narrowed on Select open).
+ *
+ * Fix: stable gutter is the single mechanism; neutralize the library's
+ * margin/padding compensation. The `html` prefix raises specificity
+ * above the library's injected `body[data-scroll-locked]` rule (both
+ * !important, so specificity — not order — decides). Fixed chrome
+ * (sidebar left-anchored; navbar right-0) stays put because the
+ * viewport/gutter geometry is constant whether the scrollbar shows.
+ */
+html body[data-scroll-locked] {
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}
+
+@layer base {
   body {
     background-color: var(--background);
     color: var(--foreground);
@@ -121,6 +218,23 @@
 .abw-content {
   font-size: 1.0625rem;
   line-height: 1.75;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.abw-content img,
+.abw-content video,
+.abw-content iframe,
+.abw-content embed,
+.abw-content object {
+  max-width: 100%;
+  height: auto;
+}
+
+.abw-content pre {
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 @media (min-width: 768px) {
@@ -131,6 +245,8 @@
 
 .abw-table-wrap {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
   margin: 1.75rem 0;
   border: 1px solid var(--border);
@@ -228,4 +344,24 @@
   border: 1px solid var(--border);
   background-color: var(--card);
   color: var(--card-foreground);
+}
+
+/* Mobile tables: keep columns readable; whole table scrolls horizontally
+   together instead of crushing text. */
+@media (max-width: 767px) {
+  .abw-content .abw-table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .abw-table th,
+  .abw-table td {
+    min-width: 8.5rem;
+  }
+  .abw-table th:first-child,
+  .abw-table td:first-child {
+    min-width: 9.5rem;
+  }
 }

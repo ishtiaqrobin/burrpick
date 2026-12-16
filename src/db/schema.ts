@@ -16,10 +16,19 @@ export const posts = sqliteTable(
     title: text("title").notNull(),
     slug: text("slug").notNull(),
     postType: text("post_type", {
-      enum: ["roundup", "review", "comparison", "buying_guide", "howto", "info", "qa"],
+      enum: [
+        "roundup",
+        "review",
+        "comparison",
+        "buying_guide",
+        "howto",
+        "troubleshooting",
+        "info",
+        "qa",
+      ],
     }).notNull(),
     routePrefix: text("route_prefix", {
-      enum: ["best", "reviews", "compare", "how-to", "guides"],
+      enum: ["best", "reviews", "compare", "how-to", "guides", "troubleshooting"],
     }).notNull(),
     excerpt: text("excerpt"),
     contentHtml: text("content_html").notNull(),
@@ -42,8 +51,15 @@ export const posts = sqliteTable(
     seoDescription: text("seo_description"),
     focusKeyword: text("focus_keyword"),
     canonicalUrl: text("canonical_url"),
+    // 1 = exclude from search indexes + sitemap (migration 0001)
+    noindex: integer("noindex").notNull().default(0),
+    ogImageUrl: text("og_image_url"),
     rating: real("rating"),
     verdictSummary: text("verdict_summary"),
+    // JSON array of {name, text} steps for how-to posts (migration 0003).
+    // DEPLOY ORDER: apply 0003 to remote D1 before deploying code with this
+    // column — drizzle selects it on every post query.
+    howToStepsJson: text("how_to_steps_json"),
     authorName: text("author_name"),
     wordCount: integer("word_count").notNull().default(0),
     readingTimeMin: integer("reading_time_min").notNull().default(1),
@@ -131,15 +147,44 @@ export const siteSettings = sqliteTable("site_settings", {
   updatedAt: integer("updated_at").notNull(),
 });
 
+/**
+ * Coffee/espresso product entity. `asin` is the primary (US) ASIN; UK/CA ASINs are
+ * stored separately because the same model often has different ASINs per
+ * marketplace. `ourRating` is BurrPick's own editorial score — never an
+ * Amazon star rating — and no price fields exist by design (Amazon
+ * Associates rules: no static prices without the Creators API).
+ */
 export const manualProducts = sqliteTable(
   "manual_products",
   {
     asin: text("asin").primaryKey(),
+    asinUk: text("asin_uk"),
+    asinCa: text("asin_ca"),
     title: text("title").notNull(),
     brand: text("brand"),
+    model: text("model"),
     imageUrl: text("image_url"),
     imageAlt: text("image_alt"),
     specsJson: text("specs_json"),
+    // Grinder/espresso specifications (manufacturer-stated, verified against manuals/listings)
+    burrSizeMm: integer("burr_size_mm"),
+    burrType: text("burr_type", {
+      enum: ["flat", "conical"],
+    }),
+    retention: text("retention"),
+    doseType: text("dose_type", {
+      enum: ["single-dose", "hopper", "both", "hand"],
+    }),
+    brewMethodsJson: text("brew_methods_json"),
+    grindSettings: integer("grind_settings"),
+    hopperCapacityG: integer("hopper_capacity_g"),
+    groundsBinG: integer("grounds_bin_g"),
+    heightCm: real("height_cm"),
+    noiseDb: integer("noise_db"),
+    portafilterSizesJson: text("portafilter_sizes_json"),
+    espressoSuitability: text("espresso_suitability"),
+    burrMaterial: text("burr_material"),
+    // Editorial judgement (BurrPick's own, clearly labelled as such)
     ourRating: real("our_rating"),
     ourVerdict: text("our_verdict"),
     prosJson: text("pros_json"),
@@ -176,6 +221,7 @@ export const clickEvents = sqliteTable(
   (table) => [
     index("idx_clicks_post").on(table.postId, table.clickedAt),
     index("idx_clicks_date").on(table.clickedAt),
+    index("idx_clicks_asin").on(table.asin, table.clickedAt),
   ]
 );
 
@@ -244,6 +290,49 @@ export const authRateLimits = sqliteTable("auth_rate_limits", {
   lockedUntil: integer("locked_until").notNull().default(0),
 });
 
+/** Recent 404 paths (upserted by the not-found beacon; migration 0001). */
+export const notFoundLog = sqliteTable(
+  "not_found_log",
+  {
+    path: text("path").primaryKey(),
+    hitCount: integer("hit_count").notNull().default(1),
+    firstSeen: integer("first_seen").notNull(),
+    lastSeen: integer("last_seen").notNull(),
+  },
+  (table) => [index("idx_not_found_hits").on(table.hitCount, table.lastSeen)]
+);
+
+/**
+ * Lightweight post revisions (migration 0002): snapshot of the PREVIOUS
+ * version taken before every update, pruned to the last 10 per post.
+ */
+export const postRevisions = sqliteTable(
+  "post_revisions",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    postId: integer("post_id")
+      .notNull()
+      .references(() => posts.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    slug: text("slug").notNull(),
+    excerpt: text("excerpt"),
+    contentHtml: text("content_html").notNull(),
+    status: text("status", {
+      enum: ["draft", "scheduled", "published", "archived"],
+    }).notNull(),
+    wordCount: integer("word_count").notNull().default(0),
+    createdAt: integer("created_at").notNull(),
+  },
+  (table) => [index("idx_post_revisions_post").on(table.postId, table.createdAt)]
+);
+
+/** Small key/value store for admin status (e.g. last IndexNow ping). */
+export const siteMeta = sqliteTable("site_meta", {
+  key: text("key").primaryKey(),
+  value: text("value"),
+  updatedAt: integer("updated_at").notNull(),
+});
+
 export type PostRecord = typeof posts.$inferSelect;
 export type NewPostRecord = typeof posts.$inferInsert;
 export type CategoryRecord = typeof categories.$inferSelect;
@@ -255,4 +344,5 @@ export type AdminUserRecord = typeof adminUsers.$inferSelect;
 export type SessionRecord = typeof sessions.$inferSelect;
 export type ApiKeyRecord = typeof apiKeys.$inferSelect;
 export type TagChangeLogRecord = typeof tagChangeLog.$inferSelect;
+export type PostRevisionRecord = typeof postRevisions.$inferSelect;
 

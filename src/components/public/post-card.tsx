@@ -1,15 +1,16 @@
 import Link from "next/link";
-import { Clock, Star } from "lucide-react";
+import { Award, Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import type { PostRecord } from "@/db/schema";
 import { buildPostPath } from "@/lib/routes";
 
 const PREFIX_LABEL: Record<PostRecord["routePrefix"], string> = {
   best: "Top Picks",
-  reviews: "Hands-On Review",
+  reviews: "Review",
   compare: "Head-to-Head",
   "how-to": "How-To Guide",
-  guides: "Buying Guide",
+  guides: "Guide",
+  troubleshooting: "Troubleshooting",
 };
 
 export function formatShortDate(unixSeconds?: number | null): string {
@@ -54,8 +55,11 @@ export function PostCard({ post }: { post: PostRecord }) {
             {PREFIX_LABEL[post.routePrefix]}
           </Badge>
           {post.rating && (
-            <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-primary tabular-nums">
-              <Star className="h-3.5 w-3.5 fill-current" />
+            <span
+              className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-primary tabular-nums"
+              title="BurrPick editorial score — not an Amazon rating"
+            >
+              <Award className="h-3.5 w-3.5" />
               {post.rating.toFixed(1)}/5
             </span>
           )}

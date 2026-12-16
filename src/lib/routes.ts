@@ -7,6 +7,7 @@ const POST_TYPE_TO_PREFIX: Record<PostType, RoutePrefix> = {
   comparison: "compare",
   howto: "how-to",
   buying_guide: "guides",
+  troubleshooting: "troubleshooting",
   info: "guides",
   qa: "guides",
 };

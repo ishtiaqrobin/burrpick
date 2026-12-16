@@ -15,9 +15,9 @@ export function slugify(input: string): string {
 
 /**
  * Strips redundant route prefixes from slugs so URLs stay crisp:
- * - roundup (/best/*): "best-espresso-machines" -> "espresso-machines"
- * - howto (/how-to/*): "how-to-dial-in-grinder" -> "dial-in-grinder"
- * - review (/reviews/*): "breville-bambino-review" -> "breville-bambino"
+ * - roundup (/best/*): "best-coffee-grinders" -> "coffee-grinders"
+ * - howto (/how-to/*): "how-to-dial-in-espresso" -> "dial-in-espresso"
+ * - review (/reviews/*): "example-grinder-x1-review" -> "example-grinder-x1"
  */
 export function normalizePostSlug(rawSlugOrTitle: string, postType: PostType): string {
   let base = slugify(rawSlugOrTitle);

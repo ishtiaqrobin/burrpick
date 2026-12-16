@@ -9,18 +9,18 @@ export default function NotFoundPage() {
           404 — Page Not Found
         </p>
         <h1 className="mt-2 font-serif text-3xl font-bold text-foreground sm:text-4xl">
-          This shot pulled a little empty.
+          This shot has not been pulled yet.
         </h1>
         <p className="mt-3 text-base text-muted-foreground">
           The guide or review you are looking for may have moved or been updated. Try searching our
-          latest gear tests below.
+          latest coffee grinder guides below.
         </p>
 
         <form action="/search" method="GET" className="mx-auto mt-7 flex max-w-md gap-2">
           <input
             type="search"
             name="q"
-            placeholder="Search espresso machines, grinders…"
+            placeholder="Search coffee grinders, guides…"
             className="h-11 flex-1 rounded-md border border-input bg-background px-3.5 text-sm"
           />
           <button

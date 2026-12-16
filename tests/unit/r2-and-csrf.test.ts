@@ -9,8 +9,8 @@ describe("R2 media validation & CSRF protection", () => {
     expect(validateImageUpload("image/webp", 6 * 1024 * 1024)?.code).toBe("FILE_TOO_LARGE");
     expect(validateImageUpload("image/webp", 0)?.code).toBe("EMPTY_FILE");
 
-    const key = generateMediaKey("Breville Bambino Hero.png", "image/webp", new Date("2026-12-10T00:00:00Z"));
-    expect(key).toMatch(/^posts\/2026\/12\/[0-9a-f]{8}-breville-bambino-hero\.webp$/);
+    const key = generateMediaKey("Example Coffee Grinder Hero.png", "image/webp", new Date("2026-12-10T00:00:00Z"));
+    expect(key).toMatch(/^posts\/2026\/12\/[0-9a-f]{8}-example-coffee-grinder-hero\.webp$/);
   });
 
   it("blocks cross-origin POST requests while allowing same-origin POST and GET", () => {

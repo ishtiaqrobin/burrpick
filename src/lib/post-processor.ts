@@ -13,141 +13,12 @@ export interface FaqItem {
   answer: string;
 }
 
-export interface HowToStepItem {
-  name: string;
-  text: string;
-}
-
 export interface ProcessedPostResult {
   contentHtml: string;
   contentText: string;
   toc: TocItem[];
   wordCount: number;
   readingTimeMin: number;
-}
-
-const YOUTUBE_ID_REGEX = /^[a-zA-Z0-9_-]{6,20}$/;
-
-/**
- * Extract a YouTube video ID from a standalone video ID, URL, or embedded iframe HTML.
- */
-export function extractYoutubeVideoId(input: string | null | undefined): string | null {
-  if (!input) return null;
-  const trimmed = input.trim();
-  if (!trimmed) return null;
-
-  if (YOUTUBE_ID_REGEX.test(trimmed) && !trimmed.includes("/") && !trimmed.includes(".")) {
-    return trimmed;
-  }
-
-  const patterns = [
-    /youtube(?:-nocookie)?\.com\/embed\/([a-zA-Z0-9_-]{6,20})/i,
-    /youtube\.com\/watch\?[^"'<\s]*\bv=([a-zA-Z0-9_-]{6,20})/i,
-    /youtu\.be\/([a-zA-Z0-9_-]{6,20})/i,
-    /youtube\.com\/shorts\/([a-zA-Z0-9_-]{6,20})/i,
-  ];
-
-  for (const re of patterns) {
-    const m = trimmed.match(re);
-    if (m?.[1] && YOUTUBE_ID_REGEX.test(m[1])) {
-      return m[1];
-    }
-  }
-  return null;
-}
-
-/**
- * Extract structured FAQ items from a "Frequently Asked Questions" HTML section
- * (e.g. `<h2>Frequently Asked Questions</h2><h3>Question?</h3><p>Answer</p>`).
- * Returns extracted FAQs and the HTML with the duplicate FAQ section removed
- * when at least one valid FAQ pair was extracted.
- */
-export function extractFaqsFromHtml(rawHtml: string): {
-  faqs: FaqItem[];
-  htmlWithoutFaqSection: string;
-} {
-  if (!rawHtml) return { faqs: [], htmlWithoutFaqSection: rawHtml };
-
-  const faqHeadingRegex =
-    /<h2\b[^>]*>(?:(?!<\/?h2\b)[\s\S])*?(?:frequently\s+asked\s+questions|\bfaq(?:s)?\b)(?:(?!<\/?h2\b)[\s\S])*?<\/h2>/i;
-  const headingMatch = faqHeadingRegex.exec(rawHtml);
-  if (!headingMatch || headingMatch.index === undefined) {
-    return { faqs: [], htmlWithoutFaqSection: rawHtml };
-  }
-
-  const startIdx = headingMatch.index;
-  const afterHeadingIdx = startIdx + headingMatch[0].length;
-  const rest = rawHtml.slice(afterHeadingIdx);
-  const nextH2Match = /<h2\b[^>]*>/i.exec(rest);
-  const sectionHtml = nextH2Match ? rest.slice(0, nextH2Match.index) : rest;
-  const endIdx = nextH2Match ? afterHeadingIdx + nextH2Match.index : rawHtml.length;
-
-  const faqs: FaqItem[] = [];
-  const h3Pattern = /<h3\b[^>]*>([\s\S]*?)<\/h3>([\s\S]*?)(?=<h3\b[^>]*>|$)/gi;
-  let m: RegExpExecArray | null;
-  while ((m = h3Pattern.exec(sectionHtml)) !== null) {
-    const question = stripHtmlToText(m[1]).replace(/^\d+[\).\s]+/, "").trim();
-    const answer = stripHtmlToText(m[2]).trim();
-    if (question.length >= 3 && answer.length >= 3) {
-      faqs.push({
-        question: question.slice(0, 500),
-        answer: answer.slice(0, 4000),
-      });
-    }
-  }
-
-  if (faqs.length === 0) {
-    return { faqs: [], htmlWithoutFaqSection: rawHtml };
-  }
-
-  const htmlWithoutFaqSection = (rawHtml.slice(0, startIdx) + rawHtml.slice(endIdx)).trim();
-  return { faqs, htmlWithoutFaqSection };
-}
-
-/**
- * Extract HowTo steps from processed article HTML (H2/H3 "Step N:" headings or first ordered list)
- * so /how-to/[slug] pages emit rich HowTo JSON-LD automatically.
- */
-export function extractHowToStepsFromHtml(html: string): HowToStepItem[] {
-  if (!html) return [];
-  const steps: HowToStepItem[] = [];
-
-  const stepHeadingRe =
-    /<h([23])\b[^>]*>([\s\S]*?)<\/h\1>([\s\S]*?)(?=<h[23]\b[^>]*>|$)/gi;
-  let m: RegExpExecArray | null;
-  while ((m = stepHeadingRe.exec(html)) !== null) {
-    const title = stripHtmlToText(m[2]).trim();
-    if (/^(?:step\s*\d+|phase\s*\d+|\d+\s*[.):-])/i.test(title)) {
-      const bodyText = stripHtmlToText(m[3]).trim();
-      if (title.length >= 3 && bodyText.length >= 10) {
-        steps.push({
-          name: title.slice(0, 200),
-          text: bodyText.slice(0, 600),
-        });
-      }
-    }
-  }
-
-  if (steps.length >= 2) return steps.slice(0, 15);
-
-  const olMatch = /<ol\b[^>]*>([\s\S]*?)<\/ol>/i.exec(html);
-  if (olMatch) {
-    const liRe = /<li\b[^>]*>([\s\S]*?)<\/li>/gi;
-    let li: RegExpExecArray | null;
-    let idx = 1;
-    while ((li = liRe.exec(olMatch[1])) !== null) {
-      const text = stripHtmlToText(li[1]).trim();
-      if (text.length >= 8) {
-        steps.push({
-          name: `Step ${idx}`,
-          text: text.slice(0, 600),
-        });
-        idx += 1;
-      }
-    }
-  }
-
-  return steps.slice(0, 15);
 }
 
 const ALLOWED_TAGS = [
@@ -172,6 +43,7 @@ const ALLOWED_TAGS = [
   "b",
   "em",
   "i",
+  "s",
   "blockquote",
   "br",
   "hr",
@@ -338,38 +210,14 @@ export function mapInlineStylesToSemanticClasses(html: string): string {
     return `<table${appendClass(attrs, "abw-table")}>`;
   });
 
-  // Ensure standalone tables are wrapped in a horizontally scrollable .abw-table-wrap
-  out = out.replace(/(<table\b[^>]*>[\s\S]*?<\/table>)/gi, (tableHtml, _g, offset, fullStr) => {
-    const before = fullStr.slice(Math.max(0, offset - 120), offset);
-    if (/class=(["'])[^"']*abw-table-wrap[^"']*\1/i.test(before)) {
-      return tableHtml;
-    }
-    return `<div class="abw-table-wrap">${tableHtml}</div>`;
-  });
-
-  out = out.replace(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi, (full, attrs: string, inner: string) => {
+  out = out.replace(/<a\b([^>]*)>/gi, (full, attrs: string) => {
     const isAmazon = /\bhref=(["'])[^"']*(?:amazon\.|amzn\.to)[^"']*\1/i.test(attrs);
     const hasButtonBg = /\bstyle=(["'])[^"']*background[^"']*\1/i.test(attrs);
-    const hasCtaText = /check\s+price|view\s+on\s+amazon|buy\s+on\s+amazon|see\s+on\s+amazon/i.test(
-      stripHtmlToText(inner)
-    );
-    if (isAmazon && (hasButtonBg || hasCtaText)) {
+    if (isAmazon && hasButtonBg) {
       const cleanedAttrs = attrs.replace(/\s*\bstyle=(["'])[^"']*\1/gi, "");
-      return `<a${appendClass(cleanedAttrs, "abw-cta-btn")}>${inner}</a>`;
+      return `<a${appendClass(cleanedAttrs, "abw-cta-btn")}>`;
     }
     return full;
-  });
-
-  // Add lazy loading and async decoding to body images if missing
-  out = out.replace(/<img\b([^>]*)>/gi, (_full, attrs: string) => {
-    let nextAttrs = attrs;
-    if (!/\bloading=/i.test(nextAttrs)) {
-      nextAttrs += ' loading="lazy"';
-    }
-    if (!/\bdecoding=/i.test(nextAttrs)) {
-      nextAttrs += ' decoding="async"';
-    }
-    return `<img${nextAttrs}>`;
   });
 
   return filterStyleAttributesInHtml(out);
@@ -430,9 +278,7 @@ export function extractAndInjectToc(html: string): { html: string; toc: TocItem[
 
 export function processPostHtml(rawHtml: string): ProcessedPostResult {
   const mappedPre = mapInlineStylesToSemanticClasses(rawHtml);
-  const sanitized = sanitizeHtml(mappedPre)
-    // Remove empty container divs left behind after stripping iframes or scripts
-    .replace(/<div\b[^>]*>\s*<\/div>/gi, "");
+  const sanitized = sanitizeHtml(mappedPre);
   const affiliateFixed = fixAffiliateLinks(sanitized);
   const { html: finalHtml, toc } = extractAndInjectToc(affiliateFixed);
   const contentText = stripHtmlToText(finalHtml);

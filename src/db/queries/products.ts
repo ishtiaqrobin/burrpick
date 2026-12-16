@@ -18,11 +18,27 @@ export async function upsertManualProduct(
   db: AppDatabase,
   input: {
     asin: string;
+    asinUk?: string | null;
+    asinCa?: string | null;
     title: string;
     brand?: string | null;
+    model?: string | null;
     imageUrl?: string | null;
     imageAlt?: string | null;
     specs?: Record<string, string>;
+    burrSizeMm?: number | null;
+    burrType?: (typeof manualProducts.$inferInsert)["burrType"];
+    retention?: string | null;
+    doseType?: (typeof manualProducts.$inferInsert)["doseType"];
+    brewMethods?: string[];
+    grindSettings?: number | null;
+    hopperCapacityG?: number | null;
+    groundsBinG?: number | null;
+    heightCm?: number | null;
+    noiseDb?: number | null;
+    portafilterSizes?: string[];
+    espressoSuitability?: string | null;
+    burrMaterial?: string | null;
     ourRating?: number | null;
     ourVerdict?: string | null;
     pros?: string[];
@@ -34,11 +50,27 @@ export async function upsertManualProduct(
   const cleanAsin = input.asin.trim().toUpperCase();
   const payload = {
     asin: cleanAsin,
+    asinUk: input.asinUk?.trim().toUpperCase() || null,
+    asinCa: input.asinCa?.trim().toUpperCase() || null,
     title: input.title.trim(),
     brand: input.brand ?? null,
+    model: input.model ?? null,
     imageUrl: input.imageUrl ?? null,
     imageAlt: input.imageAlt ?? null,
     specsJson: JSON.stringify(input.specs ?? {}),
+    burrSizeMm: input.burrSizeMm ?? null,
+    burrType: input.burrType ?? null,
+    retention: input.retention ?? null,
+    doseType: input.doseType ?? null,
+    brewMethodsJson: JSON.stringify(input.brewMethods ?? []),
+    grindSettings: input.grindSettings ?? null,
+    hopperCapacityG: input.hopperCapacityG ?? null,
+    groundsBinG: input.groundsBinG ?? null,
+    heightCm: input.heightCm ?? null,
+    noiseDb: input.noiseDb ?? null,
+    portafilterSizesJson: JSON.stringify(input.portafilterSizes ?? []),
+    espressoSuitability: input.espressoSuitability ?? null,
+    burrMaterial: input.burrMaterial ?? null,
     ourRating: input.ourRating ?? null,
     ourVerdict: input.ourVerdict ?? null,
     prosJson: JSON.stringify(input.pros ?? []),
@@ -54,11 +86,27 @@ export async function upsertManualProduct(
     .onConflictDoUpdate({
       target: manualProducts.asin,
       set: {
+        asinUk: payload.asinUk,
+        asinCa: payload.asinCa,
         title: payload.title,
         brand: payload.brand,
+        model: payload.model,
         imageUrl: payload.imageUrl,
         imageAlt: payload.imageAlt,
         specsJson: payload.specsJson,
+        burrSizeMm: payload.burrSizeMm,
+        burrType: payload.burrType,
+        retention: payload.retention,
+        doseType: payload.doseType,
+        brewMethodsJson: payload.brewMethodsJson,
+        grindSettings: payload.grindSettings,
+        hopperCapacityG: payload.hopperCapacityG,
+        groundsBinG: payload.groundsBinG,
+        heightCm: payload.heightCm,
+        noiseDb: payload.noiseDb,
+        portafilterSizesJson: payload.portafilterSizesJson,
+        espressoSuitability: payload.espressoSuitability,
+        burrMaterial: payload.burrMaterial,
         ourRating: payload.ourRating,
         ourVerdict: payload.ourVerdict,
         prosJson: payload.prosJson,

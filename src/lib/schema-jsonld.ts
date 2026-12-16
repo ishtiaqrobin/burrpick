@@ -5,14 +5,36 @@ import type { FaqItem } from "./post-processor";
 
 export interface SchemaProductItem {
   asin: string;
+  asinUk?: string | null;
+  asinCa?: string | null;
   name: string;
   badge?: string | null;
+  /** BurrPick editorial score — never an Amazon star rating. */
   rating?: number | null;
+  editorialScore?: number | null;
   imageUrl?: string | null;
+  imageAlt?: string | null;
   affiliateUrl?: string | null;
   pros?: string[];
   cons?: string[];
   brand?: string | null;
+  model?: string | null;
+  burrSizeMm?: number | null;
+  burrType?: string | null;
+  retention?: string | null;
+  doseType?: string | null;
+  brewMethods?: string[];
+  grindSettings?: number | null;
+  hopperCapacityG?: number | null;
+  groundsBinG?: number | null;
+  heightCm?: number | null;
+  noiseDb?: number | null;
+  portafilterSizes?: string[];
+  espressoSuitability?: string | null;
+  burrMaterial?: string | null;
+  bestFor?: string | null;
+  keyFeatures?: string[];
+  whyRecommend?: string | null;
   specs?: Record<string, string>;
 }
 
@@ -181,7 +203,7 @@ export function buildPostJsonLdGraph(
   // Single Product Review node
   if (post.postType === "review") {
     const primaryProduct = post.products?.[0];
-    const ratingVal = primaryProduct?.rating ?? post.rating;
+    const ratingVal = primaryProduct?.editorialScore ?? primaryProduct?.rating ?? post.rating;
     const productName = primaryProduct?.name || post.title;
 
     const reviewNode: Record<string, unknown> = {
@@ -276,8 +298,28 @@ export function buildPostJsonLdGraph(
     });
   }
 
-  // FAQPage node
-  if (post.faqs && post.faqs.length > 0) {
+  // QAPage node for qa posts (first FAQ is the main question); FAQPage otherwise
+  if (post.postType === "qa" && post.faqs && post.faqs.length > 0) {
+    const main = post.faqs.find((f) => f.question?.trim() && f.answer?.trim());
+    if (main) {
+      graph.push({
+        "@type": "QAPage",
+        "@id": `${postUrl}#qapage`,
+        mainEntity: {
+          "@type": "Question",
+          name: main.question.trim(),
+          text: main.question.trim(),
+          answerCount: 1,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: main.answer.trim(),
+            url: postUrl,
+            author: { "@id": `${baseUrl}/about#author` },
+          },
+        },
+      });
+    }
+  } else if (post.faqs && post.faqs.length > 0) {
     const faqNode = buildFaqSchema(post.faqs);
     if (faqNode) graph.push(faqNode);
   }

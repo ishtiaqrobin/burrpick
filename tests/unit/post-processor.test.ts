@@ -6,7 +6,7 @@ describe("post-processor (purify-edge, dark-mode .abw-* mapper, TOC, affiliate r
     const dirty = `
       <h2>Safe Heading</h2>
       <script>alert('xss')</script>
-      <img src="https://media.burrpick.com/a.webp" onerror="alert(1)" alt="Grinder" />
+      <img src="https://media.burrpick.com/a.webp" onerror="alert(1)" alt="Coffee grinder" />
       <a href="javascript:alert(2)">Click</a>
     `;
     const res = processPostHtml(dirty);
@@ -19,9 +19,9 @@ describe("post-processor (purify-edge, dark-mode .abw-* mapper, TOC, affiliate r
     const legacyWriterHtml = `
       <div style="background: white; color: #111; text-align: center;">
         <table style="background: white; border: 2px solid #e2e8f0;">
-          <tr><td style="color: #2d3748;">Breville Bambino</td></tr>
+          <tr><td style="color: #2d3748;">Example Coffee Grinder</td></tr>
         </table>
-        <a href="https://www.amazon.com/dp/B07JVD78TT?tag=burrpick-20" rel="nofollow" style="background: linear-gradient(135deg, #ff9900, #ff6a00); color: #fff;">Check Price</a>
+        <a href="https://www.amazon.com/dp/B0BURR0001?tag=example-20" rel="nofollow" style="background: linear-gradient(135deg, #ff9900, #ff6a00); color: #fff;">Check Price</a>
       </div>
     `;
     const res = processPostHtml(legacyWriterHtml);

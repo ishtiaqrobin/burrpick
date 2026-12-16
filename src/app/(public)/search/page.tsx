@@ -6,7 +6,7 @@ import { buildPostPath } from "@/lib/routes";
 
 export const metadata: Metadata = {
   title: "Search Reviews & Guides",
-  description: "Search independent coffee & espresso machine reviews, burr grinder comparisons, and dialing guides.",
+  description: "Search independent coffee grinder reviews, comparisons, buying guides, and troubleshooting help.",
   robots: {
     index: false,
     follow: true,
@@ -34,10 +34,10 @@ export default async function SearchPage({
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
       <h1 className="font-serif text-3xl font-bold text-foreground sm:text-4xl">
-        Search Coffee & Espresso Gear
+        Search Grinders & Guides
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Find hands-on machine reviews, burr grinder matchups, and troubleshooting guides.
+        Find coffee grinder reviews, model comparisons, buying guides, and troubleshooting help.
       </p>
 
       <form action="/search" method="GET" className="mt-6 flex items-center gap-2">
@@ -46,7 +46,7 @@ export default async function SearchPage({
           name="q"
           defaultValue={query}
           autoFocus
-          placeholder="Try 'espresso under 500', 'bambino', 'gooseneck kettle'…"
+          placeholder="Try 'espresso grinder for Bambino', 'single dose', 'hand grinder'…"
           className="h-11 flex-1 rounded-md border border-input bg-background px-4 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
         />
         <button
@@ -89,8 +89,8 @@ export default async function SearchPage({
             </div>
           ) : (
             <div className="rounded-xl border border-border bg-card p-8 text-sm text-muted-foreground">
-              No matching articles found. Try broader terms like &ldquo;espresso&rdquo;,
-              &ldquo;grinder&rdquo;, or &ldquo;kettle&rdquo;.
+              No matching articles found. Try broader terms like &ldquo;espresso grinder&rdquo;,
+              &ldquo;single dose&rdquo;, or &ldquo;pour over&rdquo;.
             </div>
           )}
         </div>

@@ -10,8 +10,9 @@ export interface SeoPostInput {
   excerpt?: string | null;
   seoTitle?: string | null;
   seoDescription?: string | null;
-  focusKeyword?: string | null;
   canonicalUrl?: string | null;
+  noindex?: number | boolean | null;
+  ogImageUrl?: string | null;
   featuredImageUrl?: string | null;
   featuredImageAlt?: string | null;
   publishedAt?: number | null;
@@ -53,10 +54,11 @@ export function buildPostMetadata(
     155
   );
 
-  const ogImages = post.featuredImageUrl
+  const ogImageUrl = post.ogImageUrl?.trim() || post.featuredImageUrl;
+  const ogImages = ogImageUrl
     ? [
         {
-          url: post.featuredImageUrl,
+          url: ogImageUrl,
           alt: post.featuredImageAlt || post.title,
           width: 1200,
           height: 630,
@@ -67,7 +69,6 @@ export function buildPostMetadata(
   return {
     title,
     description,
-    ...(post.focusKeyword?.trim() ? { keywords: [post.focusKeyword.trim()] } : {}),
     alternates: {
       canonical,
     },
@@ -88,19 +89,11 @@ export function buildPostMetadata(
       card: "summary_large_image",
       title,
       description,
-      images: post.featuredImageUrl ? [post.featuredImageUrl] : undefined,
+      images: ogImageUrl ? [ogImageUrl] : undefined,
     },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-        "max-video-preview": -1,
-      },
-    },
+    robots: post.noindex
+      ? { index: false, follow: true }
+      : { index: true, follow: true },
   };
 }
 

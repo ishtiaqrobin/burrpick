@@ -14,7 +14,8 @@
 		"NEXT_PUBLIC_SITE_URL": "https://burrpick.com",
 		"NEXT_PUBLIC_MEDIA_URL": "https://media.burrpick.com",
 		"CREATORS_API_ENABLED": "false",
-		"NEXT_INC_CACHE_R2_PREFIX": "incremental-cache-v6"
+		"NEXT_PUBLIC_GA_MEASUREMENT_ID": "G-XMVL87M49K",
+		"NEXT_INC_CACHE_R2_PREFIX": "incremental-cache-v7"
 	},
 	"d1_databases": [
 		{
@@ -32,6 +33,12 @@
 		{
 			"binding": "NEXT_INC_CACHE_R2_BUCKET",
 			"bucket_name": "burrpick-isr-cache"
+		}
+	],
+	"services": [
+		{
+			"binding": "WORKER_SELF_REFERENCE",
+			"service": "burrpick"
 		}
 	],
 	"triggers": {

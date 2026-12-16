@@ -1,21 +1,22 @@
 "use client";
 
 import * as React from "react";
-import { List } from "lucide-react";
+import { ChevronDown, List } from "lucide-react";
 import type { TocItem } from "@/lib/post-processor";
 import { cn } from "@/lib/utils";
 
 export function TableOfContents({
   items,
-  mobile = false,
+  variant = "desktop",
 }: {
   items: TocItem[];
-  mobile?: boolean;
+  /** desktop: sidebar "ON THIS PAGE" card (lg+). mobile: "In This Guide" bar (<lg). */
+  variant?: "desktop" | "mobile";
 }) {
   const [activeId, setActiveId] = React.useState<string>(items[0]?.id ?? "");
 
   React.useEffect(() => {
-    if (mobile || items.length === 0) return;
+    if (items.length === 0) return;
 
     const elements = items
       .map((item) => document.getElementById(item.id))
@@ -37,42 +38,38 @@ export function TableOfContents({
 
     for (const el of elements) observer.observe(el);
     return () => observer.disconnect();
-  }, [items, mobile]);
+  }, [items]);
 
   if (items.length === 0) return null;
 
-  if (mobile) {
-    return (
-      <details className="my-5 rounded-lg border border-border bg-card p-4 lg:hidden">
-        <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-foreground">
-          <List className="h-4 w-4 text-primary" />
-          <span>In This Guide ({items.length} sections)</span>
-        </summary>
-        <nav aria-label="Table of contents" className="mt-3 space-y-2 border-t border-border pt-3">
-          {items.map((item) => (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              className={cn(
-                "block text-sm text-muted-foreground hover:text-primary",
-                item.level === 3 && "pl-4 text-xs"
-              )}
-            >
-              {item.text}
-            </a>
-          ))}
-        </nav>
-      </details>
-    );
-  }
-
+  // Collapsed by default on every device, expanding on click. Desktop keeps
+  // the "ON THIS PAGE" card design; mobile shows the "In This Guide" bar.
+  const isMobile = variant === "mobile";
   return (
-    <div className="rounded-xl border border-border bg-card p-5">
-      <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-        <List className="h-3.5 w-3.5 text-primary" />
-        <span>On This Page</span>
-      </div>
-      <nav aria-label="Table of contents" className="space-y-2">
+    <details
+      className={cn(
+        "rounded-xl border border-border bg-card",
+        isMobile ? "p-4 lg:hidden" : "hidden p-5 lg:block"
+      )}
+    >
+      <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden">
+        <List className="h-4 w-4 shrink-0 text-primary" />
+        {isMobile ? (
+          <span>
+            In This Guide{" "}
+            <span className="font-normal text-muted-foreground">({items.length} sections)</span>
+          </span>
+        ) : (
+          <span className="text-xs font-bold uppercase tracking-wider">
+            On This Page{" "}
+            <span className="font-normal normal-case tracking-normal text-muted-foreground">
+              ({items.length} sections)
+            </span>
+          </span>
+        )}
+        <ChevronDown className="ml-auto h-4 w-4 shrink-0 text-muted-foreground" />
+      </summary>
+      <nav aria-label="Table of contents" className="mt-4 space-y-2 border-t border-border pt-4">
         {items.map((item) => {
           const isActive = activeId === item.id;
           return (
@@ -92,7 +89,6 @@ export function TableOfContents({
           );
         })}
       </nav>
-    </div>
+    </details>
   );
 }
-

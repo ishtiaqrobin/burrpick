@@ -11,6 +11,13 @@ import { buildCategoryUrl } from "@/lib/routes";
 
 export const revalidate = 3600;
 
+// ISR: no slugs are known at build time (content lives in D1); pages are
+// generated on first request, cached in R2, and revalidated hourly or
+// on-demand when an admin publishes/edits.
+export function generateStaticParams(): Array<{ slug: string }> {
+  return [];
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -30,7 +37,7 @@ export async function generateMetadata({
       description:
         cat.seoDescription ||
         cat.description ||
-        `Independent hands-on reviews, comparisons, and buying guides for ${cat.name}.`,
+        `Independent spec-verified reviews, comparisons, and buying guides for ${cat.name}.`,
       alternates: { canonical },
     };
   } catch {
@@ -68,7 +75,7 @@ export default async function CategoryHubPage({
 
       <header className="max-w-3xl border-b border-border pb-8">
         <p className="text-xs font-bold uppercase tracking-wider text-primary">
-          Gear Category Hub
+          Coffee Category
         </p>
         <h1 className="mt-1 font-serif text-3xl font-bold text-foreground sm:text-4xl">
           {category.name}
@@ -95,7 +102,7 @@ export default async function CategoryHubPage({
 
       <section className="mt-12">
         <h2 className="mb-5 font-serif text-2xl font-bold text-foreground">
-          {pillarRoundups.length > 0 ? "Individual Reviews & Barista Guides" : "All Articles"}
+          {pillarRoundups.length > 0 ? "Reviews, Comparisons & Guides" : "All Articles"}
         </h2>
         {supportingArticles.length > 0 ? (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -105,7 +112,7 @@ export default async function CategoryHubPage({
           </div>
         ) : pillarRoundups.length === 0 ? (
           <p className="rounded-lg border border-dashed border-border bg-card p-8 text-sm text-muted-foreground">
-            New hands-on {category.name.toLowerCase()} guides are currently on our test bench.
+            New {category.name.toLowerCase()} guides are in research — check back soon.
           </p>
         ) : null}
       </section>

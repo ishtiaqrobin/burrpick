@@ -3,31 +3,31 @@ import { extractAsin, isValidAsin } from "@/lib/amazon-link";
 
 describe("AUDIT: extractAsin host validation", () => {
   it("AUDIT-E1: rejects non-amazon host with /dp/ path", () => {
-    expect(extractAsin("https://evil.com/dp/B07JVD78TT")).toBeNull();
+    expect(extractAsin("https://evil.com/dp/B0BURR0001")).toBeNull();
   });
 
   it("AUDIT-E2: rejects lookalike domain amazon.com.evil.com", () => {
-    expect(extractAsin("https://amazon.com.evil.com/dp/B07JVD78TT")).toBeNull();
+    expect(extractAsin("https://amazon.com.evil.com/dp/B0BURR0001")).toBeNull();
   });
 
   it("AUDIT-E3: rejects amazon-com.evil.com", () => {
-    expect(extractAsin("https://amazon-com.evil.com/dp/B07JVD78TT")).toBeNull();
+    expect(extractAsin("https://amazon-com.evil.com/dp/B0BURR0001")).toBeNull();
   });
 
   it("AUDIT-E4: accepts www.amazon.com", () => {
-    expect(extractAsin("https://www.amazon.com/dp/B07JVD78TT")).toBe("B07JVD78TT");
+    expect(extractAsin("https://www.amazon.com/dp/B0BURR0001")).toBe("B0BURR0001");
   });
 
   it("AUDIT-E5: accepts amazon.com without www", () => {
-    expect(extractAsin("https://amazon.com/dp/B07JVD78TT")).toBe("B07JVD78TT");
+    expect(extractAsin("https://amazon.com/dp/B0BURR0001")).toBe("B0BURR0001");
   });
 
   it("AUDIT-E6: accepts amazon.co.uk", () => {
-    expect(extractAsin("https://www.amazon.co.uk/dp/B07JVD78TT")).toBe("B07JVD78TT");
+    expect(extractAsin("https://www.amazon.co.uk/dp/B0BURR0001")).toBe("B0BURR0001");
   });
 
   it("AUDIT-E7: accepts amazon.ca", () => {
-    expect(extractAsin("https://www.amazon.ca/dp/B07JVD78TT")).toBe("B07JVD78TT");
+    expect(extractAsin("https://www.amazon.ca/dp/B0BURR0001")).toBe("B0BURR0001");
   });
 
   it("AUDIT-E8: accepts amzn.to short link (no ASIN extractable)", () => {
@@ -36,11 +36,11 @@ describe("AUDIT: extractAsin host validation", () => {
   });
 
   it("AUDIT-E9: isValidAsin rejects lowercase", () => {
-    expect(isValidAsin("b07jvd78tt")).toBe(true); // case-insensitive by design
+    expect(isValidAsin("b0burr0001")).toBe(true); // case-insensitive by design
   });
 
   it("AUDIT-E10: isValidAsin rejects 11 chars", () => {
-    expect(isValidAsin("B07JVD78TTX")).toBe(false);
+    expect(isValidAsin("B0BURR0001X")).toBe(false);
   });
 
   it("AUDIT-E11: isValidAsin rejects special chars", () => {
@@ -48,6 +48,6 @@ describe("AUDIT: extractAsin host validation", () => {
   });
 
   it("AUDIT-E12: rejects javascript: URL", () => {
-    expect(extractAsin("javascript:alert(1)//dp/B07JVD78TT")).toBeNull();
+    expect(extractAsin("javascript:alert(1)//dp/B0BURR0001")).toBeNull();
   });
 });

@@ -1,5 +1,5 @@
 /**
- * Broken-link checker for the Burr-Pick site.
+ * Broken-link checker for the BurrPick site.
  *
  * Usage:
  *   pnpm tsx scripts/check-links.ts                       # checks https://burrpick.com

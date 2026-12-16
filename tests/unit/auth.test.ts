@@ -10,17 +10,17 @@ import { MAX_PBKDF2_ITERATIONS } from "@/lib/constants";
 
 describe("auth (Cloudflare Workers Web-Crypto)", () => {
   it("hashes and verifies password at 100,000 PBKDF2 iterations", async () => {
-    const hash = await hashPassword("EspressoShot2026!");
+    const hash = await hashPassword("CorrectHorse2026!");
     expect(hash.startsWith(`pbkdf2_sha256$${MAX_PBKDF2_ITERATIONS}$`)).toBe(true);
 
-    expect(await verifyPassword("EspressoShot2026!", hash)).toBe(true);
+    expect(await verifyPassword("CorrectHorse2026!", hash)).toBe(true);
     expect(await verifyPassword("WrongPassword!", hash)).toBe(false);
   });
 
   it("rejects PBKDF2 iterations above 100,000 (workerd platform ceiling)", async () => {
-    await expect(hashPassword("EspressoShot2026!", 210_000)).rejects.toThrow(/100000/);
+    await expect(hashPassword("CorrectHorse2026!", 210_000)).rejects.toThrow(/100000/);
     const invalidStored = "pbkdf2_sha256$210000$00112233445566778899aabbccddeeff$deadbeef";
-    expect(await verifyPassword("EspressoShot2026!", invalidStored)).toBe(false);
+    expect(await verifyPassword("CorrectHorse2026!", invalidStored)).toBe(false);
   });
 
   it("signs and verifies HMAC session tokens and rejects tampered or expired tokens", async () => {

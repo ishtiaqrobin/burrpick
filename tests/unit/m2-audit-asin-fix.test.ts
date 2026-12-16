@@ -8,43 +8,43 @@ import {
 
 describe("M2-AUDIT: extractAsin host validation (BUG-002 fix verification)", () => {
   it("rejects evil.com/dp/ASIN", () => {
-    expect(extractAsin("https://evil.com/dp/B07JVD78TT")).toBeNull();
+    expect(extractAsin("https://evil.com/dp/B0BURR0001")).toBeNull();
   });
 
   it("rejects amazon.com.evil.com", () => {
-    expect(extractAsin("https://amazon.com.evil.com/dp/B07JVD78TT")).toBeNull();
+    expect(extractAsin("https://amazon.com.evil.com/dp/B0BURR0001")).toBeNull();
   });
 
   it("rejects amazon-com.evil.com", () => {
-    expect(extractAsin("https://amazon-com.evil.com/dp/B07JVD78TT")).toBeNull();
+    expect(extractAsin("https://amazon-com.evil.com/dp/B0BURR0001")).toBeNull();
   });
 
   it("rejects javascript: URL", () => {
-    expect(extractAsin("javascript:alert(1)//dp/B07JVD78TT")).toBeNull();
+    expect(extractAsin("javascript:alert(1)//dp/B0BURR0001")).toBeNull();
   });
 
   it("rejects example.com/product/ASIN", () => {
-    expect(extractAsin("https://example.com/product/B07JVD78TT")).toBeNull();
+    expect(extractAsin("https://example.com/product/B0BURR0001")).toBeNull();
   });
 
   it("accepts www.amazon.com", () => {
-    expect(extractAsin("https://www.amazon.com/dp/B07JVD78TT")).toBe("B07JVD78TT");
+    expect(extractAsin("https://www.amazon.com/dp/B0BURR0001")).toBe("B0BURR0001");
   });
 
   it("accepts amazon.com", () => {
-    expect(extractAsin("https://amazon.com/dp/B07JVD78TT")).toBe("B07JVD78TT");
+    expect(extractAsin("https://amazon.com/dp/B0BURR0001")).toBe("B0BURR0001");
   });
 
   it("accepts amazon.co.uk", () => {
-    expect(extractAsin("https://www.amazon.co.uk/dp/B07JVD78TT")).toBe("B07JVD78TT");
+    expect(extractAsin("https://www.amazon.co.uk/dp/B0BURR0001")).toBe("B0BURR0001");
   });
 
   it("accepts amazon.ca", () => {
-    expect(extractAsin("https://www.amazon.ca/dp/B07JVD78TT")).toBe("B07JVD78TT");
+    expect(extractAsin("https://www.amazon.ca/dp/B0BURR0001")).toBe("B0BURR0001");
   });
 
   it("accepts bare ASIN", () => {
-    expect(extractAsin("B07JVD78TT")).toBe("B07JVD78TT");
+    expect(extractAsin("B0BURR0001")).toBe("B0BURR0001");
   });
 
   it("rejects 9-char ASIN", () => {
@@ -52,35 +52,35 @@ describe("M2-AUDIT: extractAsin host validation (BUG-002 fix verification)", () 
   });
 
   it("rejects 11-char ASIN", () => {
-    expect(isValidAsin("B07JVD78TTX")).toBe(false);
+    expect(isValidAsin("B0BURR0001X")).toBe(false);
   });
 });
 
 describe("M2-AUDIT: rewriteAmazonHref host safety", () => {
-  const active = { affiliateMode: "active" as const, amazonTagUs: "burrpick-20" };
+  const active = { affiliateMode: "active" as const, amazonTagUs: "example-20" };
 
   it("does not rewrite evil.com lookalike", () => {
-    const out = rewriteAmazonHref("https://amazon.com.evil.com/dp/B07JVD78TT", active);
-    expect(out).not.toContain("burrpick-20");
+    const out = rewriteAmazonHref("https://amazon.com.evil.com/dp/B0BURR0001", active);
+    expect(out).not.toContain("example-20");
   });
 
   it("rewrites real amazon link", () => {
-    const out = rewriteAmazonHref("https://www.amazon.com/dp/B07JVD78TT", active);
-    expect(out).toContain("burrpick-20");
+    const out = rewriteAmazonHref("https://www.amazon.com/dp/B0BURR0001", active);
+    expect(out).toContain("example-20");
   });
 });
 
 describe("M2-AUDIT: applyAffiliateModeToHtml lookalike safety", () => {
-  const disabled = { affiliateMode: "disabled" as const, amazonTagUs: "burrpick-20" };
+  const disabled = { affiliateMode: "disabled" as const, amazonTagUs: "example-20" };
 
   it("does not strip tag from lookalike domain", () => {
-    const html = '<a href="https://amazon.com.evil.com/dp/B07JVD78TT?tag=burrpick-20">x</a>';
+    const html = '<a href="https://amazon.com.evil.com/dp/B0BURR0001?tag=example-20">x</a>';
     const out = applyAffiliateModeToHtml(html, disabled);
-    expect(out).toContain("tag=burrpick-20");
+    expect(out).toContain("tag=example-20");
   });
 
   it("strips tag from real amazon link", () => {
-    const html = '<a href="https://www.amazon.com/dp/B07JVD78TT?tag=burrpick-20">x</a>';
+    const html = '<a href="https://www.amazon.com/dp/B0BURR0001?tag=example-20">x</a>';
     const out = applyAffiliateModeToHtml(html, disabled);
     expect(out).not.toContain("tag=");
   });

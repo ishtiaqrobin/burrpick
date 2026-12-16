@@ -6,6 +6,7 @@ import { listCategories } from "@/db/queries/categories";
 import { categories, postCategories, posts } from "@/db/schema";
 import type { FaqItem } from "@/lib/post-processor";
 import type { SchemaProductItem } from "@/lib/schema-jsonld";
+import { formatHowToStepsText, type HowToStep } from "@/lib/post-template";
 
 export default async function AdminEditPostPage({
   params,
@@ -23,7 +24,7 @@ export default async function AdminEditPostPage({
     db.select().from(posts).where(eq(posts.id, postId)).get(),
     listCategories(db),
     db
-      .select({ name: categories.name })
+      .select({ id: categories.id })
       .from(postCategories)
       .innerJoin(categories, eq(categories.id, postCategories.categoryId))
       .where(eq(postCategories.postId, postId)),
@@ -35,6 +36,7 @@ export default async function AdminEditPostPage({
 
   let parsedProducts: SchemaProductItem[] = [];
   let parsedFaqs: FaqItem[] = [];
+  let parsedSteps: HowToStep[] = [];
   try {
     if (post.productsJson) parsedProducts = JSON.parse(post.productsJson);
   } catch {
@@ -44,6 +46,11 @@ export default async function AdminEditPostPage({
     if (post.faqJson) parsedFaqs = JSON.parse(post.faqJson);
   } catch {
     parsedFaqs = [];
+  }
+  try {
+    if (post.howToStepsJson) parsedSteps = JSON.parse(post.howToStepsJson);
+  } catch {
+    parsedSteps = [];
   }
 
   return (
@@ -58,7 +65,7 @@ export default async function AdminEditPostPage({
         publishedAt: post.publishedAt,
         excerpt: post.excerpt || "",
         contentHtml: post.contentHtml,
-        categories: linkedCats.map((c) => c.name),
+        categoryIds: linkedCats.map((c) => c.id),
         featuredImageUrl: post.featuredImageUrl || "",
         featuredImageAlt: post.featuredImageAlt || "",
         youtubeVideoId: post.youtubeVideoId || "",
@@ -67,8 +74,13 @@ export default async function AdminEditPostPage({
         focusKeyword: post.focusKeyword || "",
         rating: post.rating ? String(post.rating) : "",
         verdictSummary: post.verdictSummary || "",
+        canonicalUrl: post.canonicalUrl || "",
+        noindex: Boolean(post.noindex),
+        ogImageUrl: post.ogImageUrl || "",
+        updatedAt: post.updatedAt,
         products: parsedProducts,
         faqs: parsedFaqs,
+        howToStepsText: formatHowToStepsText(parsedSteps),
       }}
     />
   );

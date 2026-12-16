@@ -23,6 +23,20 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
         allow: "/",
         disallow: ["/admin", "/api", "/search"],
       },
+      // AI assistants/crawlers are welcome on public content (see /llms.txt).
+      {
+        userAgent: [
+          "GPTBot",
+          "ChatGPT-User",
+          "ClaudeBot",
+          "Claude-User",
+          "PerplexityBot",
+          "Google-Extended",
+          "CCBot",
+        ],
+        allow: "/",
+        disallow: ["/admin", "/api", "/search"],
+      },
     ],
     sitemap: `${base}/sitemap.xml`,
     host: base,

@@ -45,7 +45,7 @@ describe("M2-AUDIT: URL scheme validation (NEW BUG-003)", () => {
       ...base,
       products: [
         {
-          asin: "B07JVD78TT",
+          asin: "B0BURR0001",
           name: "X",
           affiliateUrl: "javascript:alert(1)",
         },
@@ -59,7 +59,7 @@ describe("M2-AUDIT: URL scheme validation (NEW BUG-003)", () => {
       ...base,
       products: [
         {
-          asin: "B07JVD78TT",
+          asin: "B0BURR0001",
           name: "X",
           imageUrl: "javascript:alert(1)",
         },

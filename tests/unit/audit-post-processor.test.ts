@@ -23,18 +23,18 @@ describe("AUDIT: post-processor security & correctness", () => {
   });
 
   it("AUDIT-5: enforces rel on amazon.com links", () => {
-    const out = fixAffiliateLinks('<a href="https://www.amazon.com/dp/B07JVD78TT">buy</a>');
+    const out = fixAffiliateLinks('<a href="https://www.amazon.com/dp/B0BURR0001">buy</a>');
     expect(out).toContain('rel="nofollow sponsored noopener"');
     expect(out).toContain('target="_blank"');
   });
 
   it("AUDIT-6: enforces rel on amazon.co.uk links", () => {
-    const out = fixAffiliateLinks('<a href="https://www.amazon.co.uk/dp/B07JVD78TT">buy</a>');
+    const out = fixAffiliateLinks('<a href="https://www.amazon.co.uk/dp/B0BURR0001">buy</a>');
     expect(out).toContain('rel="nofollow sponsored noopener"');
   });
 
   it("AUDIT-7: enforces rel on amazon.ca links", () => {
-    const out = fixAffiliateLinks('<a href="https://www.amazon.ca/dp/B07JVD78TT">buy</a>');
+    const out = fixAffiliateLinks('<a href="https://www.amazon.ca/dp/B0BURR0001">buy</a>');
     expect(out).toContain('rel="nofollow sponsored noopener"');
   });
 
@@ -79,7 +79,7 @@ describe("AUDIT: post-processor security & correctness", () => {
   });
 
   it("AUDIT-14: preserves data-asin attribute", () => {
-    const out = sanitizeHtml('<div data-asin="B07JVD78TT">x</div>');
+    const out = sanitizeHtml('<div data-asin="B0BURR0001">x</div>');
     expect(out).toContain("data-asin");
   });
 

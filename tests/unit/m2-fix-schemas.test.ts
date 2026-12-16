@@ -41,11 +41,11 @@ describe("M2-FIX: httpUrlSchema (BUG-003)", () => {
 
 describe("M2-FIX: internalPathSchema (BUG-004)", () => {
   it("accepts a normal internal path", () => {
-    expect(internalPathSchema.safeParse("/reviews/breville-bambino").success).toBe(true);
+    expect(internalPathSchema.safeParse("/reviews/example-grinder-x1").success).toBe(true);
   });
 
   it("accepts a nested internal path", () => {
-    expect(internalPathSchema.safeParse("/best/espresso-machines-under-500").success).toBe(true);
+    expect(internalPathSchema.safeParse("/best/coffee-grinders-for-espresso").success).toBe(true);
   });
 
   it("rejects protocol-relative //evil.com", () => {

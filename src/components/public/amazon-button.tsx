@@ -18,7 +18,7 @@ export function AmazonButton({
   asin,
   postId,
   placement = "verdict",
-  label = "Check Price on Amazon",
+  label = "View on Amazon",
   className,
   compact = false,
 }: AmazonButtonProps) {

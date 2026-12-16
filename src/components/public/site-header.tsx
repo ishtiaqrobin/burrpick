@@ -35,21 +35,21 @@ export function SiteHeader({
             </Link>
           ))}
           <Link
-            href="/how-we-test"
+            href="/how-we-research"
             className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
           >
-            How We Test
+            How We Research
           </Link>
         </nav>
 
         <div className="flex items-center gap-2">
           <Link
             href="/search"
-            aria-label="Search reviews and guides"
+            aria-label="Search coffee grinder reviews and guides"
             className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-card px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
           >
             <Search className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Search gear…</span>
+            <span className="hidden sm:inline">Search grinders…</span>
           </Link>
           <ThemeToggle />
         </div>
@@ -67,10 +67,10 @@ export function SiteHeader({
             </Link>
           ))}
           <Link
-            href="/how-we-test"
+            href="/how-we-research"
             className="shrink-0 text-muted-foreground hover:text-primary"
           >
-            How We Test
+            How We Research
           </Link>
         </div>
       )}

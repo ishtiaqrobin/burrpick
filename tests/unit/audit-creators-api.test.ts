@@ -11,7 +11,7 @@ describe("AUDIT: Creators API token handling", () => {
 
     await expect(
       getCreatorsAccessToken(
-        { clientId: "x", clientSecret: "y", partnerTag: "burrpick-20" },
+        { clientId: "x", clientSecret: "y", partnerTag: "example-20" },
         mockFetch as unknown as typeof fetch
       )
     ).rejects.toThrow("OAuth failed");
@@ -27,7 +27,7 @@ describe("AUDIT: Creators API token handling", () => {
 
     await expect(
       getCreatorsAccessToken(
-        { clientId: "x", clientSecret: "y", partnerTag: "burrpick-20" },
+        { clientId: "x", clientSecret: "y", partnerTag: "example-20" },
         mockFetch as unknown as typeof fetch
       )
     ).rejects.toThrow("missing access_token");
@@ -41,7 +41,7 @@ describe("AUDIT: Creators API token handling", () => {
       json: async () => ({ access_token: "tok123", expires_in: 3600 }),
     } as Response);
 
-    const config = { clientId: "x", clientSecret: "y", partnerTag: "burrpick-20" };
+    const config = { clientId: "x", clientSecret: "y", partnerTag: "example-20" };
     const t1 = await getCreatorsAccessToken(config, mockFetch as unknown as typeof fetch, 1000);
     const t2 = await getCreatorsAccessToken(config, mockFetch as unknown as typeof fetch, 1100);
 
@@ -62,7 +62,7 @@ describe("AUDIT: Creators API token handling", () => {
       } as Response;
     });
 
-    const config = { clientId: "x", clientSecret: "y", partnerTag: "burrpick-20" };
+    const config = { clientId: "x", clientSecret: "y", partnerTag: "example-20" };
     await getCreatorsAccessToken(config, mockFetch as unknown as typeof fetch, 1000);
     // 3600 - 300 = 3300 seconds later, token should refresh
     const t2 = await getCreatorsAccessToken(
@@ -84,7 +84,7 @@ describe("AUDIT: Creators API token handling", () => {
     } as Response);
 
     await getCreatorsAccessToken(
-      { clientId: "myid", clientSecret: "mysecret", partnerTag: "burrpick-20" },
+      { clientId: "myid", clientSecret: "mysecret", partnerTag: "example-20" },
       mockFetch as unknown as typeof fetch
     );
 
