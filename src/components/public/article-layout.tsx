@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import type { CategoryRecord, PostRecord, SiteSettingsRecord } from "@/db/schema";
 import { applyAffiliateModeToHtml, buildAmazonUrl } from "@/lib/amazon-link";
 import type { FaqItem, TocItem } from "@/lib/post-processor";
+import { normalizeTableWrappers } from "@/lib/post-processor";
 import { buildPostPath, buildPostUrl } from "@/lib/routes";
 import type { CategoryWithPostCount, PopularPostItem } from "@/db/queries/posts";
 import {
@@ -74,7 +75,14 @@ export function ArticleLayout({
     amazonTagCa: settings.amazonTagCa,
   } as const;
 
-  const runtimeHtml = applyAffiliateModeToHtml(post.contentHtml, affiliateSettings);
+  // Render-time table normalization. `processPostHtml` already wraps tables
+  // at save time, but rows published before that change are still stored with
+  // a bare `<table class="abw-table">`. Normalizing here (the function is
+  // idempotent, so already-wrapped content is untouched) guarantees every
+  // table — old or new — scrolls inside `.abw-table-wrap` on mobile.
+  const runtimeHtml = normalizeTableWrappers(
+    applyAffiliateModeToHtml(post.contentHtml, affiliateSettings)
+  );
 
   const resolvedProducts = products.map((prod) => ({
     ...prod,
@@ -347,7 +355,7 @@ export function ArticleLayout({
               <h2 className="mb-4 font-serif text-2xl font-bold text-foreground">
                 Quick Comparison: All {resolvedProducts.length} Picks
               </h2>
-              <div className="max-w-full overflow-x-auto rounded-xl border border-border">
+              <div className="relative max-w-full overflow-x-auto rounded-xl border border-border">
                 <table className="w-full min-w-[640px] text-sm">
                   <thead>
                     <tr className="bg-secondary text-left">
@@ -1203,7 +1211,7 @@ function SpecTable({ prod }: { prod: ResolvedProduct }) {
       <h2 className="mb-4 font-serif text-2xl font-bold text-foreground">
         {prod.name}: Full Specs
       </h2>
-      <div className="max-w-full overflow-x-auto rounded-xl border border-border">
+      <div className="relative max-w-full overflow-x-auto rounded-xl border border-border">
         <table className="w-full min-w-[480px] text-sm">
           <tbody>
             {rows.map(([label, value]) => (
@@ -1262,7 +1270,7 @@ function HeadToHeadSection({ a, b }: { a: ResolvedProduct; b: ResolvedProduct })
       <h2 className="mb-4 font-serif text-2xl font-bold text-foreground">
         Head-to-Head Specs
       </h2>
-      <div className="max-w-full overflow-x-auto rounded-xl border border-border">
+      <div className="relative max-w-full overflow-x-auto rounded-xl border border-border">
         <table className="w-full min-w-[640px] text-sm">
           <thead>
             <tr className="bg-secondary text-left">
